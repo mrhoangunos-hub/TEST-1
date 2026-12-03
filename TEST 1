@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trái Tim & Cánh Hồng</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, #3a0a1e 0%, #12030a 100%);
+    font-family: Georgia, serif;
+  }
+  .scene {
+    width: min(80vw, 520px);
+    aspect-ratio: 1 / 1;
+    position: relative;
+    z-index: 2;
+  }
+  svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* Vòng cánh hồng xoay quanh trái tim */
+  .ring { transform-origin: 100px 100px; animation: spin 24s linear infinite; }
+  .ring2 { transform-origin: 100px 100px; animation: spin 36s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Trái tim đập */
+  .heart { transform-origin: 100px 100px; animation: beat 1.2s ease-in-out infinite; }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.08); }
+    30% { transform: scale(0.98); }
+    45% { transform: scale(1.05); }
+  }
+
+  /* Cánh hồng rơi */
+  .petal {
+    position: fixed;
+    top: -40px;
+    width: 18px;
+    height: 22px;
+    background: radial-gradient(circle at 30% 30%, #ff9ab8, #e0245e 70%, #a0103e);
+    border-radius: 150% 0 150% 0;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 1;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(var(--drift), 110vh) rotate(var(--spin)); }
+  }
+
+  h1 {
+    margin-top: 10px;
+    color: #ffb3c8;
+    font-size: clamp(22px, 4vw, 36px);
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px #ff3d7f;
+    z-index: 2;
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <svg viewBox="-30 -30 260 260" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="heartGrad" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#ff7aa2"/>
+        <stop offset="55%" stop-color="#e3124f"/>
+        <stop offset="100%" stop-color="#8a0a2e"/>
+      </radialGradient>
+      <radialGradient id="petalGrad" cx="35%" cy="30%" r="80%">
+        <stop offset="0%" stop-color="#ffc2d4"/>
+        <stop offset="60%" stop-color="#f0507f"/>
+        <stop offset="100%" stop-color="#b8164a"/>
+      </radialGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="4" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <path id="petal" d="M0,13 C-13,5 -11,-10 0,-13 C11,-10 13,5 0,13 Z"/>
+    </defs>
+
+    <!-- Vòng cánh hồng -->
+    <g class="ring" id="ringOuter"></g>
+    <g class="ring2" id="ringInner"></g>
+
+    <!-- Mũi tên: phần phía sau trái tim -->
+    <g transform="rotate(-33 100 100)">
+      <line x1="-15" y1="100" x2="200" y2="100" stroke="#d9a441" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M-15,100 L-30,88 L-5,88 L8,100 Z" fill="#fff3f6" stroke="#e8b5c3" stroke-width="0.8"/>
+      <path d="M-15,100 L-30,112 L-5,112 L8,100 Z" fill="#fff3f6" stroke="#e8b5c3" stroke-width="0.8"/>
+      <path d="M2,100 L-10,90 L10,90 L20,100 Z" fill="#ffd6e1" stroke="#e8b5c3" stroke-width="0.8"/>
+      <path d="M2,100 L-10,110 L10,110 L20,100 Z" fill="#ffd6e1" stroke="#e8b5c3" stroke-width="0.8"/>
+    </g>
+
+    <!-- Trái tim -->
+    <g class="heart" filter="url(#glow)">
+      <path d="M100,172 C40,125 8,88 35,52 C58,22 92,32 100,62 C108,32 142,22 165,52 C192,88 160,125 100,172 Z"
+            fill="url(#heartGrad)" stroke="#ff9ab8" stroke-width="1.5"/>
+      <path d="M55,60 C62,45 78,44 85,52" fill="none" stroke="#ffffff" stroke-opacity="0.55"
+            stroke-width="5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Mũi tên: phần xuyên ra phía trước -->
+    <g transform="rotate(-33 100 100)">
+      <line x1="118" y1="100" x2="205" y2="100" stroke="#d9a441" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M200,90 L228,100 L200,110 L206,100 Z" fill="#f2c45a" stroke="#a8781f" stroke-width="1"/>
+    </g>
+  </svg>
+</div>
+
+<h1>HOÀNG ❤ LINH </h1>
+
+<script>
+  const NS = "http://www.w3.org/2000/svg";
+  function makeRing(id, count, radius, scale) {
+    const g = document.getElementById(id);
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i;
+      const rad = angle * Math.PI / 180;
+      const x = 100 + radius * Math.cos(rad);
+      const y = 100 + radius * Math.sin(rad);
+      const use = document.createElementNS(NS, "use");
+      use.setAttribute("href", "#petal");
+      use.setAttribute("fill", "url(#petalGrad)");
+      use.setAttribute("opacity", "0.9");
+      use.setAttribute("transform",
+        `translate(${x} ${y}) rotate(${angle + 90}) scale(${scale})`);
+      g.appendChild(use);
+    }
+  }
+  makeRing("ringOuter", 16, 118, 1);
+  makeRing("ringInner", 10, 98, 0.7);
+
+  function dropPetal() {
+    const p = document.createElement("div");
+    p.className = "petal";
+    const size = 12 + Math.random() * 14;
+    p.style.width = size + "px";
+    p.style.height = size * 1.2 + "px";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.setProperty("--drift", (Math.random() * 200 - 100) + "px");
+    p.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+    const duration = 5 + Math.random() * 5;
+    p.style.animationDuration = duration + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), duration * 1000);
+  }
+  setInterval(dropPetal, 300);
+</script>
+</body>
+</html>
